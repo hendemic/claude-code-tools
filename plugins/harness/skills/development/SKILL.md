@@ -43,6 +43,6 @@ Tracker: post it on the item with `harness-tracker comment <ref>` (body on stdin
 2. Tracker: `harness-tracker set-status <ref>... staged`. Don't set the epic's status; the tracker rolls it up from its sub-issues.
 
 # Constraints
-- <important> Implementing work never includes merging into `dev`, `integration/*` or `main`. If you are a sub-agent, never merge into them. Landing the branch is a separate step through harness:merge-handler: the workstream orchestrator merges sub-agent branches into `integration/<milestone>`, and the user asks for anything else. </important>
+- <important> Implementing work never includes merging into `dev`, `integration/*` or `main`. If you are a sub-agent, never merge into them. Landing the branch is a separate step through harness:merge-handler: the workstream orchestrator merges sub-agent branches into `integration/<milestone>`, the harness:feature orchestrator lands its branch on `dev` under an approved brief, and the user asks for anything else. </important>
 - Do not open PRs
 - Do not close issues — that happens at release time
