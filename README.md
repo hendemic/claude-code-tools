@@ -2,10 +2,20 @@
 
 Plugin marketplace `hendemic-harness`:
 
-- `harness` (required): the dev process. `/harness:workstream`, `/harness:issue`, merge-handler, dev/test agents.
+- `harness` (required): the dev process. `/harness:feature`, `/harness:workstream`, `/harness:issue`, merge-handler, dev/test agents.
 - `tracker-github` (optional): issue tracking on GitHub Issues + a GitHub Project.
 
 Language conventions are not plugins: see [Conventions](#conventions).
+
+## Which process to use
+
+| You have | Use |
+| --- | --- |
+| An idea or a bug, talked through in chat | `harness:feature` (starts from the conversation, or type `/harness:feature`) |
+| Ticket refs or a plan file, done one after another | `/harness:issue` |
+| A milestone, or several independent pieces to run in parallel | `/harness:workstream` |
+
+All three branch from `dev` and share git-flow, merge-handler and the dev agents. Releases to `main` are always a separate request.
 
 ## Set up a project
 
@@ -23,7 +33,7 @@ Run from the project root.
    {
      "extraKnownMarketplaces": {
        "hendemic-harness": {
-         "source": { "source": "github", "repo": "hendemic/claude-code-tools", "ref": "v0.0.5" }
+         "source": { "source": "github", "repo": "hendemic/claude-code-tools", "ref": "v0.0.6" }
        }
      },
      "enabledPlugins": {

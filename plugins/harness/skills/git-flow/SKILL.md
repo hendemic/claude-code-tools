@@ -15,8 +15,9 @@ Branch types and naming are defined in the harness version-control rule (loaded 
 - Atomic commits as work progresses. Commit messages describe intent, not just the diff.
 - Merges into `dev` or `integration/*`, release PRs to `main`, and release tags all go through the **harness:merge-handler** skill. Who may run it:
   - **Workstream orchestrator:** merges finished sub-agent branches into `integration/<milestone>`, without being asked.
-  - **User:** everything else, including every merge into `dev`, on request.
-  - **Sub-agents:** never. The only merge a sub-agent makes is a `feature/*` branch into its own `epic/*` branch.
+  - **harness:feature orchestrator:** lands its branch on `dev` once the checks pass, when the brief the user approved says so.
+  - **User:** everything else, on request.
+  - **Dev and test agents:** never. The only merge a sub-agent makes is a `feature/*` branch into its own `epic/*` branch.
 
 ## Sub-agent worktrees
 
@@ -93,6 +94,9 @@ This lets two milestones run in parallel without mixing in `dev`. Each milestone
     integration/
     ...
   <workstream-id>/       ← ad-hoc workstream, branched from origin/dev
+  <slug>/                ← harness:feature
+    work/                ← the one worktree its agents share, in turn
+    brief.md
 ```
 
 ## Conflict semantics (both flavours)
@@ -103,7 +107,7 @@ For per-milestone integration, conflicts also surface between milestone work and
 
 # What NOT to do
 
-- Do not merge into `dev`, `integration/*` or `main` outside the harness:merge-handler skill. Sub-agents don't merge into them at all.
+- Do not merge into `dev`, `integration/*` or `main` outside the harness:merge-handler skill. Dev and test agents don't merge into them at all.
 - Do not open PRs — use the harness:merge-handler skill.
 - Don't keep ephemeral `integration/*` branches alive once they've landed on `dev`.
 - Don't keep `integration/<milestone>` branches alive once the milestone has landed on `dev`. They're long-lived but not permanent — tear them down at milestone close.
