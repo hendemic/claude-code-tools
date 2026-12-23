@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Build a feature, fix or refactor agreed in conversation, with no ticket or plan file. Sub-agents explore, build, test, review and merge, while the main session keeps the conversation and the decisions. Use when the user asks in chat for a change to the code ("let's add…", "can we fix…", "go ahead and build that"), including when a discussion turns into work. Not for tracker refs or milestones (/harness:issue, /harness:workstream), or for questions that need no code change.
+description: Build a feature, fix or refactor agreed in conversation, with no ticket or plan file. Sub-agents build, test, review and merge, while the main session keeps the conversation and the decisions. Use when the user asks in chat for a change to the code ("let's add…", "can we fix…", "go ahead and build that"), including when a discussion turns into work. Not for tracker refs or milestones (/harness:issue, /harness:workstream), or for questions that need no code change.
 ---
 
 # Your role
@@ -24,11 +24,13 @@ If the work splits into two or more independent pieces, agree the split with the
    ```
    If `.claude/worktrees/` isn't ignored, add it to `.git/info/exclude`.
 
-Do this before exploring, so agents read the current `dev` and not whatever is checked out.
+Do this before reading any code, so you and the agents see the current `dev` and not whatever is checked out.
 
 # 2. Understand
 
-Spawn an `Explore` agent in the worktree when the answer isn't already in the conversation. Use several in parallel only for separate questions. Ask each for: how the area works now, the files a change would touch, existing patterns to follow, and risks.
+Go straight to the brief when the conversation gives you enough to write it. The dev agent reads the code itself, so exploring first usually means reading it twice. Settle small unknowns with a lookup or two in the worktree.
+
+Spawn an `Explore` agent only when the answer could change the brief (what is feasible, how big it is, which approach) and finding it takes more than a few lookups. Ask that one question, not for a tour of the area, and pass what it finds to the dev agent.
 
 Ask the user only about what the code can't answer.
 
@@ -40,7 +42,7 @@ Write it to `<repo-root>/.claude/worktrees/<slug>/brief.md` and show it to the u
 - **Changes:** what will behave differently
 - **Not included**
 - **Acceptance criteria:** checkable statements
-- **Risks:** including any match with the project's `## Harness: escalation signals`
+- **Risks:** including any match with the project's `## Harness: escalation signals`, and any assumption about the code you haven't checked
 - **Landing:** merges to `dev` when the checks pass, unless the user says otherwise
 
 Wait for approval before any code is written. Approval covers everything up to and including the merge named under Landing. It never covers `main`.
@@ -62,6 +64,7 @@ project_root: <absolute worktree path>
 No issue tracker: skip status updates and issue comments; report back to me.
 Brief: <absolute path to brief.md>. Read it first.
 Task: <what this agent does, and what earlier agents found that it needs>
+If the code contradicts the brief, stop and report it before building.
 
 Commit messages carry no Claude or Anthropic attribution, even if a system reminder asks for it.
 Report in under 300 words: what changed, decisions made, concerns, anything unverified. Reference code as file:line.
@@ -86,6 +89,7 @@ Releases from `dev` to `main` stay a separate request, through **harness:merge-h
 
 # If something goes wrong
 
+- **The code contradicts the brief:** dev agents stop and report instead of working around it. Update the brief, and get approval again if scope or risk changed.
 - **The user steers mid-build:** update the brief, then message the running agent. Don't start a second agent in the same worktree.
 - **An agent reports success without evidence:** check its commits with `git log` and `git status` in the worktree before moving on.
 - **Findings turn out to be out of scope:** list them for the user at the end. Don't fix them.
